@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f7fb">
+    <meta name="description" content="Private, consent-based live location sharing.">
+    <title>Waypoint — Live location sharing</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/details.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Waypoint home"><span class="brand-mark">w</span><span>waypoint</span></a>
+      <div class="topbar-right"><span class="secure-label"><span class="secure-dot"></span> Private by design</span><button class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">◐</button></div>
+    </header>
+    <main id="app" class="page-shell">
+      <section id="create-view" class="create-layout view hidden">
+        <div class="intro">
+          <div class="eyebrow"><span class="eyebrow-line"></span> HERE WHEN IT MATTERS</div>
+          <h1>Stay close,<br><span>wherever life goes.</span></h1>
+          <p class="intro-copy">A private live location link, shared only when the person you invite says yes.</p>
+          <div class="trust-row"><span class="trust-icon">✓</span> No app to install <span class="trust-separator">·</span> No account required</div>
+        </div>
+        <section class="panel create-panel">
+          <div class="panel-heading"><div><p class="eyebrow">NEW REQUEST</p><h2>Create a sharing link</h2></div><span class="step-badge">01</span></div>
+          <form id="create-form">
+            <label for="requester-name">Your name</label>
+            <input id="requester-name" name="requesterName" autocomplete="name" maxlength="80" placeholder="How should they know you?" required>
+            <label for="phone">Recipient's mobile number</label>
+            <div class="phone-input"><span class="phone-icon">＋</span><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="+1 (555) 000-0000" required></div>
+            <label for="purpose">Why are you sharing?</label>
+            <input id="purpose" name="purpose" maxlength="160" placeholder="e.g. Let me know you got home safely" required>
+            <div class="form-footer"><div class="duration-field"><label for="duration">Link expires in</label><select id="duration" name="durationHours"><option value="1">1 hour</option><option value="4" selected>4 hours</option><option value="8">8 hours</option><option value="24">24 hours</option></select></div><p>They choose whether to share.<br>They can stop at any time.</p></div>
+            <button class="button button-primary full-button" type="submit">Generate private link <span>→</span></button>
+            <p class="form-error" id="create-error" role="alert"></p>
+          </form>
+          <p class="privacy-note"><span>♧</span> Location sharing expires automatically. Stored records are removed according to the Firestore TTL policy configured by the administrator.</p>
+        </section>
+      </section>
+
+      <section id="owner-view" class="dashboard view hidden">
+        <aside class="side-panel">
+          <a href="/" class="back-link">← New request</a>
+          <div class="dashboard-intro"><p class="eyebrow">LIVE SHARING</p><h1>Your people,<br>in <span>real time.</span></h1></div>
+          <div class="person-card">
+            <div class="avatar" id="owner-avatar">•</div>
+            <div class="person-meta"><strong id="owner-recipient">Waiting for recipient</strong><span id="owner-phone"></span></div>
+            <span class="status-chip" id="owner-status"><i></i> Pending</span>
+          </div>
+          <div class="details-block">
+            <div class="detail-row"><span>Sharing purpose</span><strong id="owner-purpose">—</strong></div>
+            <div class="detail-row"><span>Request expires</span><strong id="owner-expires">—</strong></div>
+            <div class="detail-row"><span>Last updated</span><strong id="owner-updated">Waiting for approval</strong></div>
+            <div class="detail-row"><span>Coordinates</span><strong id="owner-coordinates">—</strong></div>
+          </div>
+          <button class="history-toggle" id="history-toggle">View recent locations</button>
+          <div class="history-list hidden" id="history-list"></div>
+          <div class="control-stack" id="owner-controls"></div>
+          <div class="share-card"><p class="eyebrow">INVITE LINK</p><div class="share-url" id="share-url">Private link ready to share</div><div class="share-actions"><button class="button button-secondary" id="copy-link">Copy link</button><button class="button button-share" id="share-link">Share ↗</button></div></div>
+          <p class="side-footnote"><span class="secure-dot"></span> Only you and the approved recipient can access this session.</p>
+        </aside>
+        <section class="map-stage"><div id="map" aria-label="Google Map showing authorized live location"></div><div class="map-overlay"><span class="live-pulse"></span><span id="map-status">Waiting for approval</span></div><div class="map-legend"><span><i class="legend-dot active-dot"></i> Sharing</span><span><i class="legend-dot"></i> Paused</span></div><div class="map-empty" id="map-empty"><div class="empty-pin">⌖</div><strong>Waiting for their approval</strong><span>The map will update automatically when they choose to share.</span></div></section>
+      </section>
+
+      <section id="recipient-view" class="consent-layout view hidden">
+        <div class="consent-copy"><a href="/" class="brand consent-brand"><span class="brand-mark">w</span><span>waypoint</span></a><p class="eyebrow">A PRIVATE INVITATION</p><h1>Share your location<br><span>on your terms.</span></h1><p class="intro-copy">Someone you know would like to see your live location. You stay in control, every step of the way.</p><div class="consent-points"><div><span>01</span><p><strong>You decide</strong><br>Nothing is shared until you tap Allow.</p></div><div><span>02</span><p><strong>You stay in control</strong><br>Pause or stop sharing whenever you want.</p></div><div><span>03</span><p><strong>It expires automatically</strong><br>Your location is shared only for the time shown.</p></div></div></div>
+        <section class="panel consent-card">
+          <div class="consent-person"><div class="avatar large-avatar" id="recipient-avatar">•</div><div><span class="eyebrow">LOCATION REQUEST FROM</span><h2 id="recipient-name">Loading invitation…</h2></div></div>
+          <label class="recipient-name-label" for="display-name">Your name <span>(optional)</span></label>
+          <input class="recipient-name-input" id="display-name" maxlength="80" autocomplete="name" placeholder="How should they identify you?">
+          <div class="request-detail"><span>Purpose</span><strong id="recipient-purpose">—</strong></div>
+          <div class="request-detail"><span>Duration</span><strong id="recipient-duration">—</strong></div>
+          <div class="consent-warning"><span>◎</span><p>Your browser will ask for location access after you choose to allow. Your location is only sent while this page is open and sharing is active. Browsers may pause location updates in the background.</p></div>
+          <button class="button button-primary full-button" id="allow-button">Allow &amp; Start Sharing <span>→</span></button>
+          <button class="button button-quiet full-button" id="deny-button">No thanks, deny request</button>
+          <p class="form-error" id="consent-error" role="alert"></p>
+          <div class="recipient-controls hidden" id="recipient-controls"><span class="status-chip" id="recipient-status"><i></i> Sharing</span><div class="share-actions"><button class="button button-secondary" id="pause-button">Pause</button><button class="button button-stop" id="stop-button">Stop sharing</button></div><p class="control-help">You can close this page, but your browser may stop location updates. Return here to resume.</p></div>
+          <p class="privacy-note consent-privacy">Your precise location is visible only to the person who sent this link. You can revoke access at any time.</p>
+        </section>
+      </section>
+      <div id="toast" class="toast" role="status"></div>
+    </main>
+    <script type="module" src="/app.js?v=1"></script>
+  </body>
+</html>
